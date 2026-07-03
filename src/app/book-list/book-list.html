@@ -1,40 +1,48 @@
 <div class="container">
   <button *bookShow="true" routerLink="/books/edit/reactive">+ Add Book</button>
-  <div *bookShow="true">ngIf Directive</div>
+  <!-- <div *bookShow="true">ngIf Directive</div> -->
 
-<!-- <ng-template [bookShow]="true" >
+  <!-- <ng-template [bookShow]="true" >
   <div *bookShow="true">ngIf Directive</div>
 </ng-template> -->
 
-  <h2>Top Rated Books</h2>
-  <h2>Top Rated Books</h2>
+  <!-- <h2>Top Rated Books</h2> -->
+  <h2 *bookHide="topRatedBooks.length === 0">Top Rated Books</h2>
   <table>
     <thead>
       <ng-container *ngTemplateOutlet="bookHeader"></ng-container>
     </thead>
     <tbody>
-      @for (book of topRatedBooks; track book.id; let i = $index) {
-        <ng-container
-          *ngTemplateOutlet="bookRow; context: { $implicit: book, index: i }"
-        ></ng-container>
-      } @empty {
-        <ng-container *ngTemplateOutlet="noDataFound"> </ng-container>
+      @if (isLoading) {
+        <ng-container *ngTemplateOutlet="loadingRow"></ng-container>
+      } @else {
+        @for (book of topRatedBooks; track book.id; let i = $index) {
+          <ng-container
+            *ngTemplateOutlet="bookRow; context: { $implicit: book, index: i }"
+          ></ng-container>
+        } @empty {
+          <ng-container *ngTemplateOutlet="noDataFound"> </ng-container>
+        }
       }
     </tbody>
   </table>
 
-  <h2>All Books</h2>
+  <h2 *bookHide="books.length === 0">All Books</h2>
   <table>
     <thead>
       <ng-container *ngTemplateOutlet="bookHeader"></ng-container>
     </thead>
     <tbody>
-      @for (book of books; track book.id; let i = $index) {
-        <ng-container
-          *ngTemplateOutlet="bookRow; context: { $implicit: book, index: i }"
-        ></ng-container>
-      } @empty {
-        <ng-container *ngTemplateOutlet="noDataFound"> </ng-container>
+      @if (isLoading) {
+        <ng-container *ngTemplateOutlet="loadingRow"></ng-container>
+      } @else {
+        @for (book of books; track book.id; let i = $index) {
+          <ng-container
+            *ngTemplateOutlet="bookRow; context: { $implicit: book, index: i }"
+          ></ng-container>
+        } @empty {
+          <ng-container *ngTemplateOutlet="noDataFound"> </ng-container>
+        }
       }
     </tbody>
   </table>
@@ -57,13 +65,26 @@
 </ng-template>
 
 <ng-template #bookRow let-book let-i="index">
-  <tr bookHighlight #bookhighlightTemplateRef="bookHighlight" [rating]="book.rating" >
+  <tr bookHighlight #bookhighlightTemplateRef="bookHighlight" [rating]="book.rating">
     <td>{{ i + 1 }}</td>
-    <td (click)="bookhighlightTemplateRef.externalUses()" >{{ book.name }}</td>
-    <td>{{ book.author }}</td>
+    <td (click)="bookhighlightTemplateRef.externalUses()">{{ book.name }}</td>
+    <td>
+      <span
+        *ngFor="let author of book.author; let last = last"
+        bookAuthorHighlight
+        [authorName]="author"
+        #authorHighLightRef="authorHighlight"
+        (click)="authorHighLightRef.logAuthor(author)"
+        >{{ author }}<span *ngIf="!last">, </span>
+      </span>
+    </td>
     <td>{{ book.category }}</td>
     <td>{{ book.rating }} ★</td>
   </tr>
 </ng-template>
 
-
+<ng-template #loadingRow>
+  <tr>
+    <td colspan="4" class="center">Loading books, please wait...</td>
+  </tr>
+</ng-template>

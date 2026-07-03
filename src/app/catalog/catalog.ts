@@ -7,7 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'book-catalog',
-  imports: [CurrencyPipe, NgClass, NgStyle, ProductDetails],
+  imports: [ProductDetails],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',
 })
@@ -22,28 +22,28 @@ export class Catalog implements OnInit, OnDestroy {
 
   cartItem: IProduct[];
 
-
-  constructor(private cdr: ChangeDetectorRef, private cartService: Cart
-    , private activatedRoute: ActivatedRoute
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private cartService: Cart,
+    private activatedRoute: ActivatedRoute,
   ) {
     // this.cartService = new Cart();
     this.cartItem = this.cartService.getCartItem();
   }
 
   ngOnInit(): void {
-    this.activatedRoute.queryParamMap.subscribe(paramMap => {
+    this.activatedRoute.queryParamMap.subscribe((paramMap) => {
       this.productFilter = paramMap.get('filter') ?? '';
-    })
+    });
     this.getProducts();
-   
   }
 
-  getProducts(){
-    this.cartService.getProducts().subscribe(res => {
+  getProducts() {
+    this.cartService.getProducts().subscribe((res) => {
       this.products = res;
-       this.getFilteredProducts();
+      this.getFilteredProducts();
       this.cdr.detectChanges();
-    })
+    });
   }
 
   getFilteredProducts(): IProduct[] {
